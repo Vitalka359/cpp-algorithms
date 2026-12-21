@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 
 int main() try {
@@ -21,6 +22,9 @@ int main() try {
     std::string operation;
     while (std::cin >> operation) {
         const bool query = operation == "min";
+        if (!query && operation != "set") {
+            throw std::invalid_argument("Unknown operation: " + operation + ".");
+        }
         const auto first = exercises::read_integer<std::int64_t>("an index");
         const auto last_or_value = exercises::read_integer<int>(
             query ? "a range endpoint" : "an update value");

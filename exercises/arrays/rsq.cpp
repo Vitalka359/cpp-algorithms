@@ -5,6 +5,7 @@
 #include <functional>
 #include <iostream>
 #include <limits>
+#include <stdexcept>
 #include <string>
 
 namespace {
@@ -36,6 +37,9 @@ int main() try {
     std::string operation;
     while (std::cin >> operation) {
         const bool query = operation == "sum";
+        if (!query && operation != "set") {
+            throw std::invalid_argument("Unknown operation: " + operation + ".");
+        }
         const auto first = exercises::read_integer<std::int64_t>("an index");
         const auto last_or_value = exercises::read_integer<std::int64_t>(
             query ? "a range endpoint" : "an update value");

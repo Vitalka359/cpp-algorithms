@@ -118,6 +118,11 @@ def invalid_inputs(task):
         if task == "alternating_sum":
             yield prefix + "-1", "Invalid operation count"
             prefix += "1\n"
+        else:
+            other_query = "sum" if task == "rmq" else "min"
+            for operation in ("sett", "mni", "hello", other_query):
+                yield prefix + f"{operation} 1 3", f"Unknown operation: {operation}."
+            yield prefix + "unknown", "Unknown operation: unknown."
         yield prefix + f"{update} 1", "Expected an update value"
         for index in (-1, 0, 6, 999):
             yield prefix + f"{update} {index} 5", "Invalid index"
