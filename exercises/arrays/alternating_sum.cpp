@@ -13,41 +13,25 @@ std::int64_t signed_value(std::size_t index, std::int64_t value) {
 
 }
 
-int main() {
+int main() try {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    std::size_t count = 0;
-    if (!(std::cin >> count) || count == 0) {
-        return 1;
-    }
+    const auto count = exercises::read_size("array size", 1);
     std::vector<std::int64_t> values(count);
     for (std::size_t index = 0; index < count; ++index) {
-        std::int64_t value = 0;
-        if (!(std::cin >> value)) {
-            return 1;
-        }
+        const auto value = exercises::read_integer<std::int64_t>("an array element");
         values[index] = signed_value(index, value);
     }
     exercises::RangeTree tree(values, std::int64_t{0}, std::plus<std::int64_t>{});
-    std::size_t operations = 0;
-    if (!(std::cin >> operations)) {
-        return 1;
-    }
+    const auto operations = exercises::read_size("operation count");
     for (std::size_t index = 0; index < operations; ++index) {
-        int kind = 0;
-        std::int64_t first = 0;
-        std::int64_t last_or_value = 0;
-        if (!(std::cin >> kind >> first >> last_or_value)) {
-            std::cerr << "Expected an operation, an index and a value or range endpoint.\n";
-            return 1;
-        }
+        const auto kind = exercises::read_integer<int>("an operation");
         const bool query = kind == 1;
-        const bool valid = query ? exercises::valid_range(first, last_or_value, count)
-                                 : exercises::valid_index(first, count);
-        if (!valid) {
-            return 1;
-        }
+        const auto first = exercises::read_integer<std::int64_t>("an index");
+        const auto last_or_value = exercises::read_integer<std::int64_t>(
+            query ? "a range endpoint" : "an update value");
+        exercises::check_range_input(query, first, last_or_value, count);
         const auto offset = static_cast<std::size_t>(first - 1);
         if (query) {
             const auto total = tree.fold(offset, static_cast<std::size_t>(last_or_value));
@@ -56,4 +40,8 @@ int main() {
             tree.set(offset, signed_value(offset, last_or_value));
         }
     }
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

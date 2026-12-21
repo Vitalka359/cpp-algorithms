@@ -1,3 +1,5 @@
+#include "../input.hpp"
+
 #include <algorithm>
 #include <iostream>
 #include <optional>
@@ -22,25 +24,18 @@ bool augment(std::size_t left, const std::vector<std::vector<std::size_t>>& adja
 
 }
 
-int main() {
+int main() try {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    std::size_t left_count = 0;
-    std::size_t right_count = 0;
-    std::size_t edges = 0;
-    if (!(std::cin >> left_count >> right_count >> edges)) {
-        return 1;
-    }
+    const auto left_count = exercises::read_size("left vertex count");
+    const auto right_count = exercises::read_size("right vertex count");
+    const auto edges = exercises::read_size("edge count");
     std::vector<std::vector<std::size_t>> adjacency(left_count);
     for (std::size_t index = 0; index < edges; ++index) {
-        std::size_t left = 0;
-        std::size_t right = 0;
-        if (!(std::cin >> left >> right) || left == 0 || left > left_count ||
-            right == 0 || right > right_count) {
-            return 1;
-        }
-        adjacency[left - 1].push_back(right - 1);
+        const auto left = exercises::read_vertex("a left vertex", left_count);
+        const auto right = exercises::read_vertex("a right vertex", right_count);
+        adjacency[left].push_back(right);
     }
 
     std::size_t matched = 0;
@@ -58,4 +53,8 @@ int main() {
             std::cout << *partner[right] + 1 << ' ' << right + 1 << '\n';
         }
     }
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

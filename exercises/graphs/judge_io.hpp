@@ -1,26 +1,20 @@
 #pragma once
 
+#include "../input.hpp"
 #include "graph_lab/graph.hpp"
 
 #include <iostream>
-#include <stdexcept>
 
 inline graph_lab::Graph read_graph(graph_lab::Orientation orientation) {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    std::size_t vertex_count = 0;
-    std::size_t edge_count = 0;
-    if (!(std::cin >> vertex_count >> edge_count)) {
-        throw std::invalid_argument("expected vertex and edge counts");
-    }
+    const auto vertex_count = exercises::read_size("vertex count");
+    const auto edge_count = exercises::read_size("edge count");
     graph_lab::Graph graph(vertex_count, orientation);
     for (std::size_t index = 0; index < edge_count; ++index) {
-        graph_lab::Vertex from = 0;
-        graph_lab::Vertex to = 0;
-        if (!(std::cin >> from >> to) || from == 0 || to == 0) {
-            throw std::invalid_argument("expected a pair of one-based vertices");
-        }
-        graph.add_edge(from - 1, to - 1);
+        const auto from = exercises::read_vertex("an edge source", vertex_count);
+        const auto to = exercises::read_vertex("an edge destination", vertex_count);
+        graph.add_edge(from, to);
     }
     return graph;
 }

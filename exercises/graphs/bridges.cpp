@@ -1,8 +1,12 @@
 #include "judge_io.hpp"
 
-int main() {
+int main() try {
     const auto graph = read_graph(graph_lab::Orientation::undirected);
     const auto result = graph_lab::undirected_connectivity(graph);
     std::cout << result.bridges.size() << '\n';
     print_one_based(result.bridges);
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

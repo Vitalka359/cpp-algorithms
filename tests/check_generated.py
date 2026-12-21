@@ -95,18 +95,48 @@ def graph_cases(task, rng):
 RANGE_OPERATIONS = {"rmq": ("set", "min"), "rsq": ("set", "sum"), "alternating_sum": ("0", "1")}
 
 
-def check_invalid_indices(exe, task):
-    update, query = RANGE_OPERATIONS[task]
-    prefix = "5\n1 2 3 4 5\n" + ("1\n" if task == "alternating_sum" else "")
-    commands = [f"{update} {index} 5" for index in (-1, 0, 6, 999)]
-    commands += [f"{query} {left} {right}" for left, right in
-                 [(-1, 2), (0, 1), (3, 1), (1, -2), (1, 0), (1, 6), (6, 6)]]
-    for command in commands:
-        result = subprocess.run([exe], input=prefix + command + "\n", capture_output=True,
-                                encoding="utf-8", timeout=10)
-        if result.returncode != 1 or not result.stderr.startswith("Invalid ") or result.stdout:
-            raise ValueError(f"{command}: exit {result.returncode}, stdout={result.stdout!r}, "
-                             f"stderr={result.stderr[:500]!r}")
+def invalid_inputs(task):
+    if task == "plate_dfa":
+        yield "", "Expected a line"
+    elif task == "sort_array":
+        yield "bubble 1 7", "Unknown sorting algorithm"
+        yield "quick -2", "Invalid array size"
+        yield "merge 2 4", "Expected an array element"
+    elif task == "bipartite_matching":
+        yield "2 3 1\n3 1", "Invalid vertex"
+        yield "2 3 1\n1 4", "Invalid vertex"
+        yield "2 3 1\n1", "Expected a right vertex"
+    elif task in RANGE_OPERATIONS or task == "max_sum_times_min":
+        yield "-1", "Invalid array size"
+        yield "0", "Invalid array size"
+        yield "2 7", "Expected an array element"
+        yield "1 12x", "Expected an array element"
+        if task == "max_sum_times_min":
+            return
+        update, query = RANGE_OPERATIONS[task]
+        prefix = "5\n1 2 3 4 5\n"
+        if task == "alternating_sum":
+            yield prefix + "-1", "Invalid operation count"
+            prefix += "1\n"
+        yield prefix + f"{update} 1", "Expected an update value"
+        for index in (-1, 0, 6, 999):
+            yield prefix + f"{update} {index} 5", "Invalid index"
+        for left, right in [(-1, 2), (0, 1), (3, 1), (1, -2), (1, 0), (1, 6), (6, 6)]:
+            yield prefix + f"{query} {left} {right}", "Invalid range"
+    else:
+        yield "-1 0", "Invalid vertex count"
+        yield "2 -1", "Invalid edge count"
+        yield "2 1\n0 1", "Invalid vertex"
+        yield "2 1\n1 3", "Invalid vertex"
+        yield "2 1\n1", "Expected an edge destination"
+
+
+def check_invalid_input(exe, task):
+    for data, message in invalid_inputs(task):
+        result = subprocess.run([exe], input=data, capture_output=True, encoding="utf-8", timeout=10)
+        if result.returncode != 1 or not result.stderr.startswith(message) or result.stdout:
+            raise ValueError(f"{data!r}: expected exit 1 and {message!r}, got exit {result.returncode}, "
+                             f"stdout={result.stdout!r}, stderr={result.stderr[:500]!r}")
 
 
 def range_cases(task, rng):
@@ -157,6 +187,7 @@ def max_cases(rng):
 
 
 def plate_cases(rng):
+    yield "\n", "REJECT"
     letters = "ABEKMHOPCTXY"
     digits = "0123456789"
     pattern = re.compile(f"[{letters}]{{2}}[0-9]{{3}}[{letters}]")
@@ -179,11 +210,11 @@ def sort_cases(rng):
 if __name__ == "__main__":
     _, exe, task = sys.argv
     generator = random.Random(2026)
+    try:
+        check_invalid_input(exe, task)
+    except (ValueError, subprocess.TimeoutExpired) as error:
+        sys.exit(f"{task}: {error}")
     if task in RANGE_OPERATIONS:
-        try:
-            check_invalid_indices(exe, task)
-        except (ValueError, subprocess.TimeoutExpired) as error:
-            sys.exit(f"{task}: {error}")
         cases = range_cases(task, generator)
     elif task == "max_sum_times_min":
         cases = max_cases(generator)

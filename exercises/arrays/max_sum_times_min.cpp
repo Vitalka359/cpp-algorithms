@@ -1,21 +1,18 @@
+#include "../input.hpp"
+
 #include <cstdint>
 #include <iostream>
 #include <vector>
 
-int main() {
+int main() try {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    std::size_t count = 0;
-    if (!(std::cin >> count) || count == 0) {
-        return 1;
-    }
+    const auto count = exercises::read_size("array size", 1);
     std::vector<std::int64_t> values(count);
     std::vector<std::int64_t> prefix(count + 1);
     for (std::size_t index = 0; index < count; ++index) {
-        if (!(std::cin >> values[index])) {
-            return 1;
-        }
+        values[index] = exercises::read_integer<std::int64_t>("an array element");
         prefix[index + 1] = prefix[index] + values[index];
     }
 
@@ -46,4 +43,8 @@ int main() {
         }
     }
     std::cout << best << '\n' << best_first << ' ' << best_last << '\n';
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

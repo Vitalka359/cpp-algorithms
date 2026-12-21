@@ -1,4 +1,5 @@
 #include <iostream>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 
@@ -24,11 +25,17 @@ bool accepts(std::string_view input) {
 
 }
 
-int main() {
+int main() try {
     std::string input;
-    std::getline(std::cin, input);
+    if (!std::getline(std::cin, input)) {
+        throw std::invalid_argument("Expected a line containing a plate.");
+    }
     if (!input.empty() && input.back() == '\r') {
         input.pop_back();
     }
     std::cout << (accepts(input) ? "ACCEPT\n" : "REJECT\n");
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

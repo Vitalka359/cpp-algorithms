@@ -1,3 +1,5 @@
+#include "../input.hpp"
+
 #include <algorithm>
 #include <iostream>
 #include <string>
@@ -67,20 +69,18 @@ void selection_sort(std::vector<int>& values) {
 
 }
 
-int main() {
+int main() try {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
     std::string algorithm;
-    std::size_t count = 0;
-    if (!(std::cin >> algorithm >> count)) {
-        return 1;
+    if (!(std::cin >> algorithm)) {
+        throw std::invalid_argument("Expected a sorting algorithm.");
     }
+    const auto count = exercises::read_size("array size");
     std::vector<int> values(count);
     for (auto& value : values) {
-        if (!(std::cin >> value)) {
-            return 1;
-        }
+        value = exercises::read_integer<int>("an array element");
     }
     if (algorithm == "quick") {
         quick_sort(values, 0, values.size());
@@ -90,7 +90,7 @@ int main() {
     } else if (algorithm == "selection") {
         selection_sort(values);
     } else {
-        return 1;
+        throw std::invalid_argument("Unknown sorting algorithm: " + algorithm + ".");
     }
     const char* separator = "";
     for (const auto value : values) {
@@ -98,4 +98,8 @@ int main() {
         separator = " ";
     }
     std::cout << '\n';
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }

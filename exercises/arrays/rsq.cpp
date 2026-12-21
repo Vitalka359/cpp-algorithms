@@ -22,37 +22,24 @@ std::int64_t signed_sum(std::uint64_t total) {
 
 }
 
-int main() {
+int main() try {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
 
-    std::size_t count = 0;
-    if (!(std::cin >> count) || count == 0) {
-        return 1;
-    }
+    const auto count = exercises::read_size("array size", 1);
     std::vector<std::uint64_t> values(count);
     for (auto& value : values) {
-        std::int64_t input = 0;
-        if (!(std::cin >> input)) {
-            return 1;
-        }
+        const auto input = exercises::read_integer<std::int64_t>("an array element");
         value = static_cast<std::uint64_t>(input);
     }
     exercises::RangeTree tree(values, std::uint64_t{0}, std::plus<std::uint64_t>{});
     std::string operation;
-    std::int64_t first = 0;
-    std::int64_t last_or_value = 0;
     while (std::cin >> operation) {
-        if (!(std::cin >> first >> last_or_value)) {
-            std::cerr << "Expected an index and a value or range endpoint.\n";
-            return 1;
-        }
         const bool query = operation == "sum";
-        const bool valid = query ? exercises::valid_range(first, last_or_value, count)
-                                 : exercises::valid_index(first, count);
-        if (!valid) {
-            return 1;
-        }
+        const auto first = exercises::read_integer<std::int64_t>("an index");
+        const auto last_or_value = exercises::read_integer<std::int64_t>(
+            query ? "a range endpoint" : "an update value");
+        exercises::check_range_input(query, first, last_or_value, count);
         const auto offset = static_cast<std::size_t>(first - 1);
         if (query) {
             const auto total = tree.fold(offset, static_cast<std::size_t>(last_or_value));
@@ -61,4 +48,8 @@ int main() {
             tree.set(offset, static_cast<std::uint64_t>(last_or_value));
         }
     }
+    return 0;
+} catch (const std::exception& error) {
+    std::cerr << error.what() << '\n';
+    return 1;
 }
