@@ -2,6 +2,8 @@
 
 # Алгоритмы на C++: графы и структуры данных
 
+[![C++ CI](https://github.com/Vitalka359/cpp-algorithms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Vitalka359/cpp-algorithms/actions/workflows/ci.yml)
+
 Библиотека графовых алгоритмов на C++17 с примерами запуска и решениями задач на массивы, строки и сортировку. Алгоритмы помогают найти дешёвый маршрут, определить критические рёбра и вершины, упорядочить зависимости и рассчитать пропускную способность сети.
 
 [English](README.md) · [Каталог задач](exercises/README.md) · [Сборка](#сборка-и-тесты) · [Справочник алгоритмов](docs/algorithms.md)

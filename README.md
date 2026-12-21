@@ -2,9 +2,11 @@
 
 # Algorithms in C++: Graphs and Data Structures
 
+[![C++ CI](https://github.com/Vitalka359/cpp-algorithms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Vitalka359/cpp-algorithms/actions/workflows/ci.yml)
+
 A C++17 graph library with runnable examples and solutions to exercises on arrays, strings, and sorting. Find a route, detect a single point of failure, schedule dependencies, or compute a network’s maximum throughput.
 
-[Русская версия](README.ru.md) · [Exercise catalog](exercises/README.md) · [Build and test](#build-and-test) · [Algorithm reference](docs/algorithms.md) · [CI runs](https://github.com/Vitalka359/cpp-algorithms/actions/workflows/ci.yml)
+[Русская версия](README.ru.md) · [Exercise catalog](exercises/README.md) · [Build and test](#build-and-test) · [Algorithm reference](docs/algorithms.md)
 
 ## Find a route
 
