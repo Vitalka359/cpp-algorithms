@@ -92,7 +92,33 @@ def graph_cases(task, rng):
         yield case_input, " ".join(map(str, expected))
 
 
+RANGE_OPERATIONS = {"rmq": ("set", "min"), "rsq": ("set", "sum"), "alternating_sum": ("0", "1")}
+
+
+def check_invalid_indices(exe, task):
+    update, query = RANGE_OPERATIONS[task]
+    prefix = "5\n1 2 3 4 5\n" + ("1\n" if task == "alternating_sum" else "")
+    commands = [f"{update} {index} 5" for index in (-1, 0, 6, 999)]
+    commands += [f"{query} {left} {right}" for left, right in
+                 [(-1, 2), (0, 1), (3, 1), (1, -2), (1, 0), (1, 6), (6, 6)]]
+    for command in commands:
+        result = subprocess.run([exe], input=prefix + command + "\n", capture_output=True,
+                                encoding="utf-8", timeout=10)
+        if result.returncode != 1 or not result.stderr.startswith("Invalid ") or result.stdout:
+            raise ValueError(f"{command}: exit {result.returncode}, stdout={result.stdout!r}, "
+                             f"stderr={result.stderr[:500]!r}")
+
+
 def range_cases(task, rng):
+    set_op, query_op = RANGE_OPERATIONS[task]
+    boundary = ["5", "1 2 3 4 5"]
+    if task == "alternating_sum":
+        boundary.append("5")
+    boundary.extend([f"{set_op} 1 5", f"{set_op} 5 7", f"{query_op} 1 1",
+                     f"{query_op} 5 5", f"{query_op} 1 5"])
+    total = {"rmq": 2, "rsq": 21, "alternating_sum": 9}[task]
+    yield "\n".join(boundary) + "\n", f"5 7 {total}"
+
     size = 37
     limit = {"rmq": 10**9, "rsq": 10**15, "alternating_sum": 10**4}[task]
     lower = 0 if task == "alternating_sum" else -limit
@@ -102,8 +128,6 @@ def range_cases(task, rng):
     if task == "alternating_sum":
         lines.append(str(operations))
     expected = []
-    set_op, query_op = {"rmq": ("set", "min"), "rsq": ("set", "sum"),
-                        "alternating_sum": ("0", "1")}[task]
     for turn in range(operations):
         first = rng.randrange(size)
         if turn % 3 == 0:
@@ -155,7 +179,11 @@ def sort_cases(rng):
 if __name__ == "__main__":
     _, exe, task = sys.argv
     generator = random.Random(2026)
-    if task in {"rmq", "rsq", "alternating_sum"}:
+    if task in RANGE_OPERATIONS:
+        try:
+            check_invalid_indices(exe, task)
+        except (ValueError, subprocess.TimeoutExpired) as error:
+            sys.exit(f"{task}: {error}")
         cases = range_cases(task, generator)
     elif task == "max_sum_times_min":
         cases = max_cases(generator)

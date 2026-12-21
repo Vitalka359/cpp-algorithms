@@ -1,3 +1,4 @@
+#include "range_input.hpp"
 #include "range_tree.hpp"
 
 #include <cstdint>
@@ -39,14 +40,25 @@ int main() {
     }
     exercises::RangeTree tree(values, std::uint64_t{0}, std::plus<std::uint64_t>{});
     std::string operation;
-    std::size_t first = 0;
+    std::int64_t first = 0;
     std::int64_t last_or_value = 0;
-    while (std::cin >> operation >> first >> last_or_value) {
-        if (operation == "sum") {
-            const auto total = tree.fold(first - 1, static_cast<std::size_t>(last_or_value));
+    while (std::cin >> operation) {
+        if (!(std::cin >> first >> last_or_value)) {
+            std::cerr << "Expected an index and a value or range endpoint.\n";
+            return 1;
+        }
+        const bool query = operation == "sum";
+        const bool valid = query ? exercises::valid_range(first, last_or_value, count)
+                                 : exercises::valid_index(first, count);
+        if (!valid) {
+            return 1;
+        }
+        const auto offset = static_cast<std::size_t>(first - 1);
+        if (query) {
+            const auto total = tree.fold(offset, static_cast<std::size_t>(last_or_value));
             std::cout << signed_sum(total) << '\n';
         } else {
-            tree.set(first - 1, static_cast<std::uint64_t>(last_or_value));
+            tree.set(offset, static_cast<std::uint64_t>(last_or_value));
         }
     }
 }
