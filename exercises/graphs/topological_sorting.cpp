@@ -1,6 +1,9 @@
 #include "judge_io.hpp"
 
 int main() try {
+    std::ios::sync_with_stdio(false);
+    std::cin.tie(nullptr);
+
     const auto graph = read_graph(graph_lab::Orientation::directed);
     const auto order = graph_lab::topological_order(graph);
     if (!order) {

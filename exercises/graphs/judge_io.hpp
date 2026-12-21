@@ -6,8 +6,6 @@
 #include <iostream>
 
 inline graph_lab::Graph read_graph(graph_lab::Orientation orientation) {
-    std::ios::sync_with_stdio(false);
-    std::cin.tie(nullptr);
     const auto vertex_count = exercises::read_size("vertex count");
     const auto edge_count = exercises::read_size("edge count");
     graph_lab::Graph graph(vertex_count, orientation);
