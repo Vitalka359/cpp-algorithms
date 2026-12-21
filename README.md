@@ -33,6 +33,18 @@ See the [runnable example](examples/graph_demo.cpp) and the [step-by-step trace]
 
 The public interface is in [`include/graph_lab/graph.hpp`](include/graph_lab/graph.hpp). An adjacency list keeps stable insertion-order edge IDs, so parallel edges remain distinguishable. Graph storage uses zero-based vertex IDs. The original [graph exercises](exercises/graphs/TASKS.md) keep their one-based input and output.
 
+## What I changed and why
+
+I wrote my first implementations of these algorithms for school projects in 10th grade. I published them on GitHub later, in 2024. Each solution was a standalone program with its own input and output, global arrays, and a dependency on `bits/stdc++.h`.
+
+In 2026, I revisited these solutions and turned them into a library I could use beyond classroom exercises.
+
+- Separated the algorithms from console input and output.
+- Replaced global arrays with standard library containers.
+- Rewrote graph traversals iteratively so the call stack no longer limits traversal depth.
+- Fixed how bridge detection handles parallel edges.
+- Added automated tests and set up continuous integration for GCC, Clang, and MSVC.
+
 ## Build and test
 
 Requires CMake 3.25+, a C++17 compiler, and Python 3.8+ for CTest. There are no third-party C++ or Python packages. Use `-DBUILD_TESTING=OFF` to build without Python.
@@ -78,4 +90,4 @@ Run [`graph_benchmark`](examples/graph_benchmark.cpp) from a Release build. With
 | [`exercises/`](exercises/README.md) | Problem statements and standalone solutions grouped by graphs, arrays, strings, and sorting |
 | [`tests/`](tests/README.md) | Library checks, reusable exercise fixtures, and seeded test generators |
 | [`examples/`](examples/) | Shortest-route demonstration and local benchmark |
-| [`docs/`](docs/) | Algorithm reference, SVG artwork, and the [repository audit](docs/audit.md) |
+| [`docs/`](docs/) | Algorithm reference and SVG artwork |
