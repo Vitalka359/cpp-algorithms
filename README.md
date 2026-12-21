@@ -1,10 +1,10 @@
-![Graph Algorithms Lab. A C++ portfolio on routes, connectivity, spanning forests and flow.](docs/assets/cover.svg)
+![A graph with a highlighted route.](docs/assets/cover.svg)
 
-# Graph Algorithms Lab
+# Algorithms in C++: Graphs and Data Structures
 
-A C++17 portfolio project that turns graph problems into a reusable library, runnable examples, and testable command-line solutions. Find a route, detect a single point of failure, schedule dependencies, or compute a network’s maximum throughput.
+A C++17 graph library with runnable examples and solutions to exercises on arrays, strings, and sorting. Find a route, detect a single point of failure, schedule dependencies, or compute a network’s maximum throughput.
 
-[Русская версия](README.ru.md) · [Exercise catalog](exercises/README.md) · [Build and test](#build-and-test) · [Algorithm reference](docs/algorithms.md) · [CI runs](https://github.com/Vitalka359/interesting-C-plus-plus/actions/workflows/ci.yml)
+[Русская версия](README.ru.md) · [Exercise catalog](exercises/README.md) · [Build and test](#build-and-test) · [Algorithm reference](docs/algorithms.md) · [CI runs](https://github.com/Vitalka359/cpp-algorithms/actions/workflows/ci.yml)
 
 ## Find a route
 
@@ -52,8 +52,8 @@ Requires CMake 3.25+, a C++17 compiler, and Python 3.8+ for CTest. There are no 
 **Linux or macOS with Ninja**
 
 ```sh
-git clone https://github.com/Vitalka359/interesting-C-plus-plus.git
-cd interesting-C-plus-plus
+git clone https://github.com/Vitalka359/cpp-algorithms.git
+cd cpp-algorithms
 cmake --preset dev
 cmake --build --preset dev
 ctest --preset dev
